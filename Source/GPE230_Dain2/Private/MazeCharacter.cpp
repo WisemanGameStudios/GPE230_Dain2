@@ -3,6 +3,7 @@
 #include "TimerManager.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Animation/AnimSequence.h"
 
 // Sets default values
 AMazeCharacter::AMazeCharacter()
@@ -95,21 +96,46 @@ float AMazeCharacter::TakeDamage(float DamageAmount,FDamageEvent const& DamageEv
 
 void AMazeCharacter::Die()
 {
+	if (_isDead)
+	{
+		return;
+	}
+
 	_isDead = true;
-	_currentHealth = 0;
-	
-	// Stop All Movement
-	GetCharacterMovement()->MaxWalkSpeed = 0.0f;
-	
-	// Disable mouse look when dead.
-	if (APlayerController* PC = Cast<APlayerController>(GetController()))
+	_currentHealth = 0.0f;
+
+	// Stop all movement.
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+
+	// Disable player input.
+	if (APlayerController* PC =
+		Cast<APlayerController>(GetController()))
 	{
 		PC->SetIgnoreLookInput(true);
+		PC->SetIgnoreMoveInput(true);
 	}
-	
-	GetMesh()->PlayAnimation(_deathAnim, false);
-	
-	// ToDo: Trigger game over 
+
+	// Play the death animation.
+	if (_deathAnim)
+	{
+		GetMesh()->PlayAnimation(_deathAnim, false);
+	}
+
+	// Wait for the death animation to finish.
+	float DeathDelay = _deathAnim
+		? FMath::Max(_deathAnim->GetPlayLength(), 0.1f)
+		: 0.1f;
+
+	FTimerHandle DeathTimerHandle;
+
+	GetWorldTimerManager().SetTimer(
+		DeathTimerHandle,
+		this,
+		&AMazeCharacter::ShowGameOverMenu,
+		DeathDelay,
+		false
+	);
 }
 
 void AMazeCharacter::ActivateStunParticleSystem()

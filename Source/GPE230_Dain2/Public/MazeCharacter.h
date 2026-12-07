@@ -75,6 +75,9 @@ protected:
 	
 	virtual void Die();
 	
+	// Trigger the Game Over Menu in Blueprint.
+	UFUNCTION(BlueprintImplementableEvent, Category = "Game Over")
+	void ShowGameOverMenu();
 	
 	// Animation to play when player dies
 	UPROPERTY(EditAnywhere)
