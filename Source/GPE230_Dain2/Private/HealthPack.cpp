@@ -4,6 +4,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
 #include "Components/CapsuleComponent.h"
+#include "Sound/SoundBase.h"
 
 // Constructor.
 AHealthPack::AHealthPack()
@@ -30,11 +31,7 @@ void AHealthPack::Apply(AMazeCharacter* Player)
     // Play the pickup sound.
     if (PickupSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(
-            this,
-            PickupSound,
-            GetActorLocation()
-        );
+        UGameplayStatics::PlaySound2D(this, PickupSound);
     }
 
     // Spawn healing particles around the player.
