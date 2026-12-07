@@ -93,8 +93,9 @@ private:
 	void ActivateStunParticleSystem();
 	
 	// Determines whether the player is protected.
-	UPROPERTY(VisibleAnywhere, Category = "Shield")
-	bool bShieldActive = false;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Shield",
+        meta = (AllowPrivateAccess = "true"))
+    bool bShieldActive = false;
 
 	// Controls how long the shield remains active.
 	FTimerHandle ShieldTimerHandle;
