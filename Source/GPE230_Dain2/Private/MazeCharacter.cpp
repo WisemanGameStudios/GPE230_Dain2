@@ -118,9 +118,23 @@ void AMazeCharacter::Die()
 
 	// Play the death animation.
 	if (_deathAnim)
-	{
-		GetMesh()->PlayAnimation(_deathAnim, false);
-	}
+    {
+        GetMesh()->PlayAnimation(_deathAnim, false);
+    
+        FTimerHandle DeathTimerHandle;
+    
+        GetWorldTimerManager().SetTimer(
+            DeathTimerHandle,
+            this,
+            &AMazeCharacter::ShowGameOverMenu,
+            _deathAnim->GetPlayLength(),
+            false
+        );
+    }
+    else
+    {
+        ShowGameOverMenu();
+    }
 
 	// Wait for the death animation to finish.
 	float DeathDelay = _deathAnim
